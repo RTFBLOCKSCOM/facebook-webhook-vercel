@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/webhook", "dest": "/api/webhook.js" },
+    { "src": "/api/config", "dest": "/api/config.js" },
+    { "src": "/api/knowledge", "dest": "/api/knowledge.js" },
+    { "src": "/api/test", "dest": "/api/test.js" },
+    { "src": "/(.*)", "dest": "/dashboard.html" }
+  ]
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🤖 FB Auto-Reply Bot - Vercel Version</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #1877f2; --primary-dark: #166fe5; --bg: #f0f2f5; --card: #ffffff; --text: #050505; --text-muted: #65676b; --border: #dadde1; --success: #42b72a; --error: #f02849; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .navbar { background: var(--primary); color: white; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .navbar h1 { font-size: 1.2rem; font-weight: 600; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--card); padding: 8px; border-radius: 12px; }
+    .tab { padding: 12px 24px; border: none; background: transparent; border-radius: 8px; font-weight: 500; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+    .tab.active { background: var(--primary); color: white; }
+    .card { background: var(--card); border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(24,119,242,0.2); }
+    .form-hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .kb-list { display: grid; gap: 12px; }
+    .kb-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f7f8fa; border-radius: 8px; border: 1px solid var(--border); }
+    .kb-item-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .kb-item-info p { font-size: 0.8rem; color: var(--text-muted); }
+    .kb-item-actions button { padding: 8px 16px; font-size: 0.85rem; border-radius: 6px; border: none; cursor: pointer; margin-left: 8px; }
+    .kb-item-actions .edit { background: #e7f3ff; color: var(--primary); }
+    .kb-item-actions .delete { background: #ffebe6; color: var(--error); }
+    .test-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .test-input textarea, .test-output { padding: 16px; border-radius: 8px; border: 1px solid var(--border); min-height: 100px; }
+    .test-output { background: #f7f8fa; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    .api-status { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #e7f3ff; border-radius: 8px; margin-bottom: 16px; }
+    .api-status .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .api-status .dot.green { background: var(--success); }
+    .api-status .dot.red { background: var(--error); }
+    .api-status .dot.yellow { background: #f7b928; }
+    .vercel-badge { background: white; color: black; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>🤖 FB Auto-Reply Bot <span class="vercel-badge">Vercel</span></h1>
+    <span style="opacity: 0.9;">OpenRouter: GPT-5.2</span>
+  </nav>
+  
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('config')">⚙️ Configuration</button>
+      <button class="tab" onclick="switchTab('knowledge')">📚 Knowledge Base</button>
+      <button class="tab" onclick="switchTab('test')">🧪 Test AI</button>
+    </div>
+    
+    <div id="config" class="tab-content">
+      <div class="card">
+        <h2>🔐 API Configuration</h2>
+        <div class="api-status">
+          <div class="dot yellow" id="apiStatusDot"></div>
+          <span id="apiStatusText">Loading...</span>
+        </div>
+        
+        <div class="form-group">
+          <label>Verify Token (for Facebook Webhook)</label>
+          <input type="text" id="verifyToken" placeholder="e.g., MY_SECRET_VERIFY_TOKEN">
+          <p class="form-hint">Set this in Vercel Environment Variables: FB_VERIFY_TOKEN</p>
+        </div>
+        
+        <div class="form-group">
+          <label>Page Access Token</label>
+          <input type="password" id="pageAccessToken" placeholder="Your Facebook Page Access Token">
+          <p class="form-hint">Set in Vercel: FB_PAGE_ACCESS_TOKEN</p>
+        </div>
+        
+        <div class="form-group">
+          <label>OpenRouter API Key</label>
+          <input type="password" id="openrouterKey" placeholder="sk-or-...">
+          <p class="form-hint">Set in Vercel: OPENROUTER_API_KEY</p>
+        </div>
+        
+        <div class="form-group">
+          <label>AI Model</label>
+          <select id="aiModel">
+            <option value="openai/gpt-5.2">GPT-5.2 (OpenAI via OpenRouter)</option>
+            <option value="anthropic/claude-sonnet-4-5">Claude Sonnet 4.5</option>
+            <option value="google/gemini-2.5-pro">Gemini 2.5 Pro</option>
+          </select>
+        </div>
+        
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Save (In-Memory)</button>
+      </div>
+    </div>
+    
+    <div id="knowledge" class="tab-content" style="display:none;">
+      <div class="card">
+        <h2>📚 Knowledge Base (.MD Files)</h2>
+        <p style="color: var(--text-muted); margin-bottom: 16px;">Note: For Vercel, knowledge is stored in-memory and resets on deploy. For persistence, use a database.</p>
+        <button class="btn btn-primary" onclick="openKbModal()">➕ Add Knowledge File</button>
+      </div>
+      <div class="kb-list" id="kbList"></div>
+    </div>
+    
+    <div id="test" class="tab-content" style="display:none;">
+      <div class="card">
+        <h2>🧪 Test AI Response</h2>
+        <div class="test-section">
+          <div class="test-input">
+            <textarea id="testInput" placeholder="Type your test message..."></textarea>
+            <button class="btn btn-primary" style="margin-top: 12px;" onclick="testAI()">🚀 Send to AI</button>
+          </div>
+          <div class="test-output" id="testOutput"><p style="color: var(--text-muted);">Response will appear here...</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal" id="kbModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>➕ Add Knowledge File</h3>
+        <button class="modal-close" onclick="closeKbModal()">×</button>
+      </div>
+      <div class="form-group">
+        <label>File Name</label>
+        <input type="text" id="kbFileName" placeholder="e.g., company-info">
+      </div>
+      <div class="form-group">
+        <label>Content (Markdown)</label>
+        <textarea id="kbContent" rows="10" placeholder="# Title&#10;&#10;Content here..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveKbFile()">💾 Save File</button>
+    </div>
+  </div>
+
+  <script>
+    const API = '';
+    
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        if (res.ok) {
+          const config = await res.json();
+          document.getElementById('verifyToken').value = config.verifyToken || '';
+          document.getElementById('pageAccessToken').value = config.pageAccessToken || '';
+          document.getElementById('openrouterKey').value = config.openrouterKey || '';
+          document.getElementById('aiModel').value = config.aiModel || 'openai/gpt-5.2';
+          updateApiStatus();
+        }
+      } catch (e) { console.error(e); }
+    }
+    
+    function updateApiStatus() {
+      const dot = document.getElementById('apiStatusDot');
+      const text = document.getElementById('apiStatusText');
+      dot.className = 'dot green';
+      text.textContent = '✓ Configuration loaded';
+    }
+    
+    async function saveConfig() {
+      const config = {
+        verifyToken: document.getElementById('verifyToken').value,
+        pageAccessToken: document.getElementById('pageAccessToken').value,
+        openrouterKey: document.getElementById('openrouterKey').value,
+        aiModel: document.getElementById('aiModel').value
+      };
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      });
+      alert('✅ Config saved (in-memory). For production, set Environment Variables in Vercel.');
+    }
+    
+    async function loadKB() {
+      const res = await fetch('/api/knowledge');
+      const files = await res.json();
+      const list = document.getElementById('kbList');
+      list.innerHTML = files.map(kb => `
+        <div class="kb-item">
+          <div class="kb-item-info">
+            <h3>${kb.name}.md</h3>
+            <p>${kb.content.substring(0, 80)}...</p>
+          </div>
+          <div class="kb-item-actions">
+            <button class="edit" onclick="editKB('${kb.name}')">Edit</button>
+            <button class="delete" onclick="deleteKB('${kb.name}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<p style="text-align:center;color:var(--text-muted)">No files yet</p>';
+    }
+    
+    function openKbModal() {
+      document.getElementById('kbFileName').value = '';
+      document.getElementById('kbContent').value = '';
+      document.getElementById('kbModal').classList.add('active');
+    }
+    function closeKbModal() { document.getElementById('kbModal').classList.remove('active'); }
+    
+    async function saveKbFile() {
+      await fetch('/api/knowledge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('kbFileName').value,
+          content: document.getElementById('kbContent').value
+        })
+      });
+      closeKbModal(); loadKB();
+    }
+    async function editKB(name) {
+      const res = await fetch('/api/knowledge');
+      const files = await res.json();
+      const kb = files.find(k => k.name === name);
+      if (kb) {
+        document.getElementById('kbFileName').value = kb.name;
+        document.getElementById('kbContent').value = kb.content;
+        document.getElementById('kbModal').classList.add('active');
+      }
+    }
+    async function deleteKB(name) {
+      if (confirm('Delete ' + name + '?')) {
+        await fetch('/api/knowledge?name=' + name, { method: 'DELETE' });
+        loadKB();
+      }
+    }
+    
+    async function testAI() {
+      const input = document.getElementById('testInput').value;
+      const output = document.getElementById('testOutput');
+      output.innerHTML = '<p>🤔 Thinking...</p>';
+      const res = await fetch('/api/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: input })
+      });
+      const data = await res.json();
+      output.innerHTML = data.response ? `<p>${data.response}</p>` : `<p style="color:var(--error)">❌ ${data.error}</p>`;
+    }
+    
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      document.getElementById(tabId).style.display = 'block';
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      if (tabId === 'knowledge') loadKB();
+    }
+    
+    loadConfig();
+  </script>
+</body>
+</html>
