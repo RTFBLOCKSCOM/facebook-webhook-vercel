@@ -1,13 +1,16 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/*.js", "use": "@vercel/node" }
+    { "src": "api/*.js", "use": "@vercel/node" },
+    { "src": "dashboard.html", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/webhook", "dest": "/api/webhook.js" },
     { "src": "/api/config", "dest": "/api/config.js" },
     { "src": "/api/knowledge", "dest": "/api/knowledge.js" },
     { "src": "/api/test", "dest": "/api/test.js" },
-    { "src": "/(.*)", "dest": "/dashboard.html" }
+    { "src": "/", "dest": "/dashboard.html" },
+    { "src": "/dashboard", "dest": "/dashboard.html" },
+    { "src": "/dashboard.html", "dest": "/dashboard.html" }
   ]
 }
